@@ -1,4 +1,3 @@
-# agents/sentinel.py
 import re
 from datetime import datetime
 
@@ -13,18 +12,26 @@ class SentinelAgent:
         }
 
     def scan(self, text):
-        findings = []
+        pci_found = []
+        pii_found = []
 
         for label, pattern in self.pci_patterns.items():
             if re.search(pattern, text):
-                findings.append({"type": "PCI", "label": label})
+                pci_found.append(label)
 
         for label, pattern in self.pii_patterns.items():
             if re.search(pattern, text):
-                findings.append({"type": "PII", "label": label})
+                pii_found.append(label)
 
         return {
             "timestamp": datetime.utcnow().isoformat(),
-            "findings": findings,
-            "risk_level": "HIGH" if findings else "LOW"
+            "pci_detected": bool(pci_found),
+            "pii_detected": bool(pii_found),
+            "pci_examples": pci_found,
+            "pii_examples": pii_found
         }
+
+
+def detect_pci_pii(text):
+    agent = SentinelAgent()
+    return agent.scan(text)

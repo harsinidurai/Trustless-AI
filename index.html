@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Agentic AI Compliance Demo</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    textarea { width: 100%; height: 100px; }
+    button { margin-top: 10px; padding: 10px 20px; }
+    pre { background: #f0f0f0; padding: 10px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h2>Agentic AI Compliance Demo</h2>
+
+  <label>Enter text to scan for PCI/PII:</label><br>
+  <textarea id="inputText">My card is 4111 1111 1111 1111 and email is test@mail.com</textarea><br>
+  <button onclick="analyzeText()">Analyze</button>
+
+  <h3>Result:</h3>
+  <pre id="result"></pre>
+
+  <script>
+    async function analyzeText() {
+      const text = document.getElementById("inputText").value;
+      const resultEl = document.getElementById("result");
+
+      try {
+        const response = await fetch("http://127.0.0.1:5000/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+
+        const data = await response.json();
+        resultEl.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        resultEl.textContent = "Error: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
